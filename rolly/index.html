@@ -115,6 +115,15 @@ const start=(w=12,l=14)=>{pad(w,l,{fence:'lrb'});path=[];const[x,z]=at(0,-l/2+4)
 function finishAt(x,y,z,dir=0){goal={x,y,z,dir}}
 const end=(gap=3,up=0,w=14)=>{pad(w,16,{gap,up,fence:'lrf',via:[[0,0,5],[0,3,4]]});const[x,z]=at(0,2.5);finishAt(x,last.y0,z,last.dir)};
 
+const angle=a=>Math.atan2(sin(a),cos(a));
+let arrows;
+function aim(){arrows=[];
+  for(const f of flags){const i=boxes.findIndex(b=>abs(f.x-b.x0)<b.w/2&&abs(f.z-b.z0)<b.d/2&&abs(f.y-b.y0)<.1),n=boxes[i+1];if(!n)continue;
+    f.yaw=Math.atan2(f.x-n.x0,f.z-n.z0);f.side=angle(f.yaw+boxes[i].dir*PI/2)>.3?1:-1} // Fahnenmast nie auf die Einfahrt stellen
+  for(let i=1;i<boxes.length-1;i++){const a=boxes[i-1],b=boxes[i],c=boxes[i+1],yaw=Math.atan2(b.x0-c.x0,b.z0-c.z0);
+    if(b.mv||b.rise||abs(angle(yaw-Math.atan2(a.x0-b.x0,a.z0-b.z0)))<.9)continue;
+    const X=c.x0-b.x0,Z=c.z0-b.z0,h=abs(X)>abs(Z);arrows.push({x:b.x0+(h?Math.sign(X)*(b.w/2-1.5):0),y:b.y0,z:b.z0+(h?0:Math.sign(Z)*(b.d/2-1.5)),yaw:h?-Math.sign(X)*PI/2:Z>0?PI:0})}}
+
 const LEVELS=[
 /* ---- Welt 1: Wolkendeck ---- */
 {name:'Erste Rolle',par:35,hint:'Roll zum Riesenkäse. Halte W, spring mit der Leertaste.',touch:'Roll zum Riesenkäse. Links rollen, rechts springen.',build(){
@@ -239,7 +248,7 @@ function step(dt){
   const grip=1-Math.exp(-(P.on?(ice?2.6:60):14)*dt);P.mx+=(fx*P.v-P.mx)*grip;P.mz+=(fz*P.v-P.mz)*grip;
   const damp=Math.exp(-3*dt);P.kx*=damp;P.kz*=damp;
   P.x+=(P.mx+P.kx)*dt;P.z+=(P.mz+P.kz)*dt;
-  if(wind){const Q=DIR[(Math.round(-P.yaw/(PI/2))%4+5)%4];P.x+=Q[0]*S.windNow*dt;P.z+=Q[1]*S.windNow*dt}
+  if(wind){P.x-=fz*S.windNow*dt;P.z+=fx*S.windNow*dt}
   // Springen (mit kurzer Kulanz vor und nach der Kante)
   P.buf=inp.j?.13:max(0,P.buf-dt);inp.j=false;P.coy=P.on?.11:max(0,P.coy-dt);
   if(P.buf>0&&P.coy>0){P.vy=JUMP+max(0,slope*P.v)*.6;P.on=null;P.coy=P.buf=0;P.y+=.02;P.squash=-.25;events.push('jump')}
@@ -381,6 +390,9 @@ function wheel(r,w){const g=new T.Group(),h=w/2,b=.17*r,pts=[new T.Vector2(0,-h)
   for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/r*.5+.5,p.getZ(i)/r*.5+.5+p.getY(i)*.12);
   const a=mesh(lathe,M.rind,g),c=mesh(new T.CylinderGeometry(r*1.008,r*1.008,w*.56,56,1,true),M.band,g);a.rotation.z=c.rotation.z=PI/2;return g}
 const miniWheel=wheel(.62,.5);miniWheel.traverse(o=>o.geometry&&K(o.geometry));
+const plane=K(new T.PlaneGeometry(1,1)),arrowM=mat('#fff',{transparent:true,depthWrite:false,map:canvas(256,256,g=>{g.lineJoin=g.lineCap='round';for(const[c,w]of[['#3b1d12',62],['#ffe9b8',38]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(52,138);g.lineTo(128,62);g.lineTo(204,138);g.moveTo(128,70);g.lineTo(128,210);g.stroke()}})});
+// Landeschatten: zeigt im Sprung genau, wo das Rad aufkommt
+const drop=new T.Mesh(plane,new T.MeshBasicMaterial({transparent:true,depthWrite:false,fog:false,map:canvas(128,128,g=>{const q=g.createRadialGradient(64,64,8,64,64,62);q.addColorStop(0,'#1c0c06cc');q.addColorStop(.72,'#1c0c0699');q.addColorStop(1,'#1c0c0600');g.fillStyle=q;g.fillRect(0,0,128,128)})}));drop.rotation.x=-PI/2;scene.add(drop);
 const banner=canvas(1024,154,(c,W,H)=>{c.fillStyle='#d3202a';c.fillRect(0,0,W,H);c.fillStyle='#fff4da';c.fillRect(0,8,W,6);c.fillRect(0,H-14,W,6);c.font='700 100px "Trebuchet MS",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ZIEL',W/2,H/2+5)});
 const bannerM=mat('#fff',{side:T.DoubleSide,map:banner});
 const lolly=[swirl('#e8447c','#fff3ea'),swirl('#3aa7d8','#fff3ea'),swirl('#f6b52e','#fff3ea')].map(t=>mat('#fff',{map:t,roughness:.25}));
@@ -393,7 +405,7 @@ function catMesh(c){const g=c.g=new T.Group();g.position.y=c.y;
     for(const z of[-.3,.32])mesh(sphere,M.dark,g,s*.26,.14,z,[.13,.15,.18])}
   const k=c.key=new T.Group();k.position.set(0,1,.1);g.add(k);mesh(cyl,M.gold,k,0,.05,0,[.04,.3,.04]);for(const s of[-1,1])mesh(sphere,M.gold,k,s*.15,.26,0,[.14,.1,.04]);
   const t=mesh(cyl,M.tin,g,0,.95,.66,[.05,.75,.05]);t.rotation.x=.35;world.add(g)}
-function decor(w){seed=LEVELS[S.lvl].i*97+13;let n=0;const gapD=w>1?19:11;
+function decor(w){seed=LEVELS[S.lvl].i*97+13;let n=0;const before=world.children.length,gapD=w>1?19:11;
   for(let i=0;i<400&&n<24;i++){const p=boxes[rnd()*boxes.length|0],a=rnd()*7,r=17+rnd()*46,x=p.x0+cos(a)*r,z=p.z0+sin(a)*r,k=rnd(),s=.8+rnd()*.7;
     if(boxes.some(b=>abs(x-b.x0)<b.w/2+gapD&&abs(z-b.z0)<b.d/2+gapD))continue;n++;
     const g=new T.Group(),y=low-16;g.position.set(x,y,z);g.rotation.y=rnd()*7;world.add(g);
@@ -404,12 +416,13 @@ function decor(w){seed=LEVELS[S.lvl].i*97+13;let n=0;const gapD=w>1?19:11;
       else{g.position.y=low-9+rnd()*6;mesh(sphere,M.snow,g,0,0,0,[2.6,.9,2.6]);mesh(peak,M.rock,g,0,-1.6,0,[2.3,-3,2.3]);mesh(cyl,M.dark,g,0,1.2,0,[.22,1.4,.22]);for(let j=0;j<3;j++){mesh(cone,M.pine,g,0,2.2+j*1.05,0,[1.5-j*.38,1.6,1.5-j*.38]);mesh(cone,M.snow,g,0,2.55+j*1.05,0,[.95-j*.24,.95,.95-j*.24])}}}
     else if(k<.4){const h=(14+rnd()*8)*s;mesh(K(coneCut),M.basalt,g,0,h/2-1,0,[h*.55,h,h*.55]);mesh(cyl,M.fire,g,0,h-1.05,0,[h*.13,.2,h*.13])}
     else for(let j=0;j<4;j++){const h=5+rnd()*13;mesh(hexG,M.basalt,g,(j%2)*2-1,h/2,(j>>1)*2-1,[1.25,h,1.25])}
-  }}
+  }
+  world.children.slice(before).forEach(g=>g.traverse(o=>o.castShadow=false))}
 const coneCut=new T.CylinderGeometry(.25,1,1,9),hexG=K(new T.CylinderGeometry(1,1,1,6));
 function load(i){
   world.traverse(o=>{if(o.geometry&&!keep.has(o.geometry))o.geometry.dispose();if(o.userData.own)o.material.dispose()});scene.remove(world);world=new T.Group();scene.add(world);
   boxes=[];spikes=[];bars=[];flags=[];wedges=[];cats=[];balls=[];fires=[];boosts=[];path=[];wind=null;last=null;C={x:0,y:0,z:8,d:0};
-  const L=LEVELS[i],W=WORLDS[L.w];S.lvl=i;S.world=L.w;S.windNow=0;S.clock=0;L.build();low=min(...boxes.map(b=>min(b.y0,b.y0+b.rise)-(b.mv?.a==='y'?b.mv.r:0)));
+  const L=LEVELS[i],W=WORLDS[L.w];S.lvl=i;S.world=L.w;S.windNow=0;S.clock=0;L.build();aim();low=min(...boxes.map(b=>min(b.y0,b.y0+b.rise)-(b.mv?.a==='y'?b.mv.r:0)));
   // Farben der Welt
   ['a','b','c'].forEach((k,n)=>{su[k].value.copy(raw(W.sky[n]));cu[k].value.copy(raw(W.sea[n]))});cu.lava.value=W.lava;sea.position.y=low-16;
   sun.color.set(W.sun[0]);sun.intensity=W.sun[1];hemi.color.set(W.hemi[0]);hemi.groundColor.set(W.hemi[1]);hemi.intensity=W.hemi[2];scene.fog.color.set(W.fog);
@@ -426,8 +439,9 @@ function load(i){
   for(const s of spikes){mesh(cone,M.spike,world,s.x,s.y+.55,s.z,[.3,1.1,.3]);mesh(sphere,M.trim,world,s.x,s.y+.03,s.z,[.36,.1,.36])}
   for(const b of bars){const g=b.g=new T.Group();g.position.set(b.x,b.y,b.z);mesh(cyl,M.side,g,0,.6,0,[.45,1.2,.45]);mesh(sphere,M.trim,g,0,1.25,0,[.42,.3,.42]);
     mesh(cyl,M.red,g,0,.65,0,[.27,b.r*2,.27]).rotation.z=PI/2;for(const k of[-1,1])for(const q of[.45,.75,.98])mesh(cyl,M.white,g,k*q*b.r,.65,0,[.29,.4,.29]).rotation.z=PI/2;world.add(g)}
-  flags.forEach((f,n)=>{if(!n)return;const g=new T.Group(),px=cos(f.yaw),pz=-sin(f.yaw);g.position.set(f.x-px*3.2,f.y,f.z-pz*3.2);g.rotation.y=f.yaw;
+  flags.forEach((f,n)=>{if(!n)return;const g=new T.Group(),px=cos(f.yaw),pz=-sin(f.yaw);g.position.set(f.x+px*3.2*f.side,f.y,f.z+pz*3.2*f.side);g.rotation.y=f.yaw;
     mesh(cyl,M.post,g,0,1.7,0,[.08,3.4,.08]);mesh(sphere,M.trim,g,0,3.45,0,[.17,.17,.17]);f.cloth=mesh(flagG.clone(),mat('#fff3ea',{side:T.DoubleSide}),g,.8,2.9);f.cloth.userData.own=true;world.add(g)});
+  for(const a of arrows){const m=mesh(plane,arrowM,world,a.x,a.y+.025,a.z,[2.2,2.2,1]);m.rotation.order='YXZ';m.rotation.set(-PI/2,a.yaw,0);m.castShadow=false}
   for(const w of wedges){const g=w.g=new T.Group();if(w.gold){g.add(miniWheel.clone())}else{mesh(wg,M.wedge,g);for(const[x,z,r]of[[.12,.06,.1],[-.12,-.03,.07],[.2,-.17,.07]])mesh(sphere,M.hole,g,x,.25,z,[r,.03,r])}g.position.set(w.x,w.y,w.z);world.add(g)}
   cats.forEach(catMesh);
   for(const q of balls)q.g3=mesh(K(ballG),M.ball,world);
@@ -477,7 +491,7 @@ const count=g=>sum(wedges,w=>w.got&&!!w.gold===g),total=g=>sum(wedges,w=>!!w.gol
 const coarse=matchMedia('(pointer:coarse)');
 function show(id){$('menu').hidden=id!=='menu';$('info').hidden=id!=='info';$('hud').hidden=id==='menu';$('touch').classList.toggle('on',!id);if(id)$('msg').style.opacity=0;clearKeys()}
 function menu(w=S.world){S.mode='menu';load(w*3);const W=WORLDS[w];
-  $('wname').textContent=W.name;$('wdiff').textContent=`Welt ${w+1} von ${WORLDS.length} · ${W.diff}`;$('prev').disabled=!w;$('next').disabled=w===WORLDS.length-1;
+  $('wname').textContent=W.name;$('wdiff').textContent=`Welt ${w+1} von ${WORLDS.length} · ${W.diff} · ${sum(LEVELS,l=>bits(save[l.id]?.s|0))}/${LEVELS.length*3} ★`;$('prev').disabled=!w;$('next').disabled=w===WORLDS.length-1;
   $('levels').innerHTML=LEVELS.slice(w*3,w*3+3).map(l=>{const r=save[l.id],o=open(l.i);return`<button data-l="${l.i}" ${o?'':'disabled'}><span class="n">${l.id}</span><span>${l.name}<small>${!o?'Erst '+LEVELS[l.i-1].id+' schaffen':r?'Bestzeit '+fmt(+r.t):'Noch nicht geschafft'}</small></span><span class="st" aria-label="${bits(r?.s|0)} von 3 Sternen">${stars(bits(r?.s|0))}</span></button>`}).join('');show('menu')}
 function play(i){audio();if(i!==S.lvl)load(i);else reset();S.mode='play';show();document.activeElement?.blur();const L=LEVELS[i];say(coarse.matches&&L.touch||L.hint,3800)}
 function info(title,text,go){$('ititle').textContent=title;$('itext').textContent=text;$('go').textContent=go;show('info')}
@@ -511,8 +525,8 @@ stick.onpointerup=stick.onpointercancel=()=>{sid=null;inp.t=inp.s=0;$('knob').st
 $('jump').onpointerdown=e=>{e.preventDefault();inp.j=true};
 
 /* ================= Darstellung ================= */
-let camYaw=0,portrait=false,snap=true,fov=54;const camP=new T.Vector3(),look=new T.Vector3(),want=new T.Vector3();
-function size(){const w=innerWidth,h=innerHeight;portrait=h>w;ren.setPixelRatio(min(devicePixelRatio||1,2));ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+let maxPR=2,slow=0,camYaw=0,portrait=false,snap=true,fov=54;const camP=new T.Vector3(),look=new T.Vector3(),want=new T.Vector3();
+function size(){const w=innerWidth,h=innerHeight;portrait=h>w;ren.setPixelRatio(min(devicePixelRatio||1,maxPR));ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 function draw(dt){
   const t=S.clock,run=min(abs(P.v),14),W=WORLDS[S.world];
@@ -525,6 +539,8 @@ function draw(dt){
   for(const f of fires){f.g.visible=f.y>-90;f.g.position.set(f.x,f.y,f.z);const up=(t/f.per+f.ph)%1<.31;f.tail.position.y=up?-1.2:1.2;f.tail.rotation.x=up?PI:0;f.g.scale.setScalar(1+sin(t*30)*.05)}
   flags.forEach((f,i)=>{if(!f.cloth)return;f.cloth.material.color.set(i<=S.cp?'#d3202a':'#fff3ea');const p=f.cloth.geometry.attributes.position;for(let k=0;k<p.count;k++)p.setZ(k,sin(t*5+p.getX(k)*3.5)*.09*(p.getX(k)+.75));p.needsUpdate=true});
   hero.position.set(P.x,P.y,P.z);hero.rotation.y=P.yaw;leanG.rotation.z=P.lean;rad.rotation.x=P.spin;
+  let gy=-1e9;if(!P.on&&S.mode==='play')for(const b of boxes)if(!b.off&&over(b,P.x,P.z,.18)){const h=top(b,P.x,P.z);if(h<P.y+.2&&h>gy)gy=h}
+  drop.visible=gy>-1e8;if(drop.visible){drop.position.set(P.x,gy+.05,P.z);drop.scale.setScalar(1.7+min(P.y-gy,5)*.16)}
   mouse.scale.set(1+P.squash*.5,1-P.squash,1+P.squash*.5);
   mouse.rotation.z=-P.lean*.7;body.rotation.x=clamp(-P.v*.018,-.26,.12);body.position.y=abs(sin(P.spin*2.6))*min(run*.012,.07);
   const air=!P.on&&S.mode==='play';
@@ -549,13 +565,15 @@ function draw(dt){
 let lastT=0,acc=0,stop=false;
 function frame(now){if(stop)return;const dt=min((now-lastT)/1000,.1);lastT=now;acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120}
   for(const e of events.splice(0)){sfx[e]?.();if(e==='spawn')snap=true}
-  draw(dt);requestAnimationFrame(frame)}
+  draw(dt);
+  if(S.mode==='play'){slow=clamp(slow+(dt>.027?1:-1),0,90);if(slow===90&&ren.getPixelRatio()>1){maxPR=max(1,ren.getPixelRatio()-.35);slow=0;size()}}
+  requestAnimationFrame(frame)}
 function begin(d){
   if(d&&LEVELS[d.lvl]&&Array.isArray(d.got)){load(d.lvl);if(flags[d.cp]){Object.assign(S,{cp:d.cp,time:+d.time||0,falls:d.falls|0});wedges.forEach((w,i)=>w.got=!!d.got[i]);spawn()}S.mode='play';show();pause()}
   else menu(0);
   requestAnimationFrame(t=>{lastT=t;frame(t)})}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S.mode==='play'||S.mode==='pause'?{lvl:S.lvl,cp:S.cp,time:S.time,falls:S.falls,got:wedges.map(w=>w.got)}:{});
-window.rolly={P,S,inp,LEVELS,step,draw,play,menu,load,pause,events,halt(){stop=true},snap(){snap=true},get lv(){return{boxes,path,flags,wedges,cats,bars,balls,fires,spikes,goal,low,boosts}}}; // für Tests
+window.rolly={ren,P,S,inp,LEVELS,step,draw,play,menu,load,pause,events,halt(){stop=true},snap(){snap=true},get lv(){return{boxes,path,flags,wedges,cats,bars,balls,fires,spikes,goal,low,boosts}}}; // für Tests
 if(hot?.ready)hot.ready(begin);else begin();
 }
 </script>
