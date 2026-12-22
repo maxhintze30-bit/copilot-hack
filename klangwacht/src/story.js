@@ -1,5 +1,5 @@
 // Alle Texte der Geschichte. Die Welt "Varnholm" ist eigenstaendig erfunden.
-import { stonesDone, finishSide, HERB_GOAL, SHARD_GOAL } from './state.js';
+import { stonesDone, finishSide, give, HERB_GOAL, SHARD_GOAL } from './state.js';
 
 export const INTRO = [
   'Varnholm war das lauteste Land der Welt. Der Wind hatte hier Akkorde, und selbst der Schnee fiel hörbar.',
@@ -39,6 +39,7 @@ export function questText(s) {
 
 export function sideTexts(s) {
   const out = [];
+  if (s.hammer.active && !s.hammer.done) out.push(s.hammer.found ? 'Bring Hauke seinen Hammer.' : 'Finde Haukes Hammer in der Krypta im Flüsterhain.');
   if (s.herbs.active && !s.herbs.done) out.push(`Glimmhalme für Ilka (${s.herbs.taken.length}/${HERB_GOAL})`);
   if (s.shards.active && !s.shards.done) out.push(`Jonnes Liedscherben (${s.shards.taken.length}/${SHARD_GOAL})`);
   return out;
@@ -50,7 +51,7 @@ export const NPCS = [
     id: 'tilda', name: 'Tilda Marn, Gießerin', x: 4, z: 4, color: 0xd9643a,
     talk(s) {
       if (s.quest === 'start') return {
-        text: 'Du hörst mich? Gut. Dann schwingt deine Gabel noch. Drei Klangsteine haben die Glocke getragen: im Flüsterhain, am Salzspiegel und auf dem Windgrat. Stillwesen sitzen darauf wie Staub.',
+        text: 'Du hörst mich? Gut. Dann schwingt deine Gabel noch. Drei Klangsteine haben die Glocke getragen: im Flüsterhain, am Salzspiegel und auf dem Windgrat. Hohle Rüstungen stehen dort Wache, und in ihnen ist nichts als Stille.',
         options: [['Ich wecke die Steine.', () => { s.quest = 'stones'; }], ['Gib mir noch einen Moment.']],
       };
       if (s.quest === 'stones') return {
@@ -76,7 +77,7 @@ export const NPCS = [
       };
       if (!s.herbs.done && s.herbs.taken.length >= HERB_GOAL) return {
         text: 'Hörst du? Es blubbert! Hier, drei Tränke. Und einen Schluck vom ersten Sud, der macht zäh.',
-        options: [['Zum Wohl. (+20 Leben, +3 Tränke)', () => { finishSide(s, 'herbs'); return 60; }]],
+        options: [['Zum Wohl. (+20 Leben, 3 Tränke)', () => { finishSide(s, 'herbs'); return 60; }]],
       };
       return { text: s.herbs.done ? 'Pass auf dich auf. Und trink, bevor du umfällst, nicht danach.' : 'Schau nach dem grünen Schimmer. Nachts sieht man ihn am besten.', options: [['Mach ich.']] };
     },
@@ -96,11 +97,26 @@ export const NPCS = [
     },
   },
   {
+    id: 'hauke', name: 'Hauke Eisen, Schmied', x: 12, z: 8, color: 0x3f3a38, beard: true,
+    talk(s) {
+      const shop = ['Zeig mir deine Waren.', () => 'shop'];
+      if (!s.hammer.active) return {
+        text: 'Ich verkaufe, was ich noch habe. Neues schmieden geht nicht: Mein Hammer liegt in der Krypta im Flüsterhain. Ich wollte ein Grabglöckchen richten, da standen die Rüstungen auf.',
+        options: [['Ich hole deinen Hammer.', () => { s.hammer.active = true; }], shop, ['Bis später.']],
+      };
+      if (s.hammer.found && !s.hammer.done) return {
+        text: 'Das ist er! Sogar der Griff ist noch warm. Nimm das hier. Ich habe es für jemanden gemacht, dessen Namen ich vergessen habe.',
+        options: [['Danke, Hauke. (Kettenhemd, 150 Gold)', () => { s.hammer.done = true; give(s, 'kette'); s.gold += 150; return 90; }]],
+      };
+      return { text: s.hammer.done ? 'Hörst du den Amboss? Endlich wieder ein ehrlicher Ton.' : 'Der Eingang liegt südlich vom Klangstein. Nimm Tränke mit.', options: [shop, ['Bis später.']] };
+    },
+  },
+  {
     id: 'bruno', name: 'Bruno Quell, Fischer', x: -5, z: -14, color: 0x4a78b0,
     talk(s) {
       return {
         text: s.stones.salz ? 'Der See plätschert! Ich habe eine Stunde lang nur dagesessen.' :
-          'Tipp von mir: Weich zur Seite aus, wenn die Stillen ausholen. Und über Druckwellen springt man drüber. Hat mich nur zwei Zähne gekostet.',
+          'Tipp von mir: Heb die Waffe zum Block, wenn einer ausholt. Und über Druckwellen springt man drüber. Hat mich nur zwei Zähne gekostet.',
         options: [['Danke, Bruno.']],
       };
     },

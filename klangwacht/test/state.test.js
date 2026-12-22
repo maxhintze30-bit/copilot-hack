@@ -50,3 +50,35 @@ test('Spielstand: speichern, laden, defekte Daten', () => {
   v = '{kaputt';
   assert.equal(S.load(store), null);
 });
+
+test('Handel und Ausruestung', () => {
+  const s = S.newGame();
+  assert.equal(S.buy(s, 'langschwert'), false);
+  s.gold = 200;
+  assert.ok(S.buy(s, 'langschwert'));
+  assert.equal(s.gold, 20);
+  const before = S.weaponDamage(s);
+  assert.ok(S.equip(s, 'langschwert'));
+  assert.ok(S.weaponDamage(s) > before);
+  assert.equal(S.sell(s, 'langschwert'), false, 'Angelegtes bleibt');
+  assert.ok(S.sell(s, 'gabelstab'));
+  assert.equal(s.inv.gabelstab, undefined);
+  assert.equal(S.equip(s, 'platte'), false);
+});
+
+test('Uebung macht staerker, Ruestung und Block schuetzen', () => {
+  const s = S.newGame();
+  assert.equal(S.train(s, 'klinge', 29), false);
+  assert.ok(S.train(s, 'klinge', 1));
+  assert.deepEqual(s.skills.klinge, [2, 0]);
+  const open = S.damageTaken(s, 20, false);
+  assert.ok(S.damageTaken(s, 20, true) < open);
+  S.give(s, 'platte'); S.equip(s, 'platte');
+  assert.ok(S.damageTaken(s, 20, false) < open);
+});
+
+test('Alter Spielstand ohne Inventar wird ergaenzt', () => {
+  const s = S.load({ getItem: () => JSON.stringify({ v: 1, level: 3, quest: 'stones' }) });
+  assert.equal(s.level, 3);
+  assert.ok(s.inv.trank);
+});

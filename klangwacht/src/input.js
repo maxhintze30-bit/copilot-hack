@@ -1,28 +1,29 @@
 // Tastatur, Maus und Touch landen in einem gemeinsamen Zustand.
 const KEYS = {
   KeyJ: 'attack', KeyQ: 'wave', KeyR: 'heal', KeyF: 'potion', KeyC: 'dodge', Space: 'jump', KeyE: 'use',
-  Escape: 'menu', KeyM: 'mute', Digit1: 't0', Digit2: 't1', Digit3: 't2', Digit4: 't3',
+  Escape: 'menu', KeyN: 'mute', KeyV: 'view', KeyI: 'bag', Tab: 'bag', KeyM: 'map', KeyX: 'swap', Digit1: 't0', Digit2: 't1', Digit3: 't2', Digit4: 't3',
 };
 export class Input {
   constructor(canvas) {
     this.down = new Set(); this.pressed = new Set();
     this.stick = { x: 0, y: 0 }; this.look = { x: 0, y: 0 };
     this.touch = matchMedia('(pointer: coarse)').matches;
-    this.canvas = canvas; this.playing = false;
+    this.canvas = canvas; this.playing = false; this.block = false;
     addEventListener('keydown', e => {
       if (e.repeat) return;
       this.down.add(e.code);
       if (KEYS[e.code]) this.pressed.add(KEYS[e.code]);
+      if (['Tab'].includes(e.code) && this.playing) e.preventDefault();
       if (this.playing && ['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
     });
     addEventListener('keyup', e => this.down.delete(e.code));
-    addEventListener('blur', () => this.down.clear());
+    addEventListener('blur', () => { this.down.clear(); this.block = false; });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     let id = null, lx = 0, ly = 0;
     canvas.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse' && this.playing) {
         if (e.button === 0) this.pressed.add('attack');
-        if (e.button === 2) this.pressed.add('wave');
+        if (e.button === 2) this.block = true;
         this.lock();
       }
       if (id === null) { id = e.pointerId; lx = e.clientX; ly = e.clientY; }
@@ -34,6 +35,7 @@ export class Input {
       this.look.x += (e.clientX - lx) * 1.7; this.look.y += (e.clientY - ly) * 1.7;
       lx = e.clientX; ly = e.clientY;
     });
+    addEventListener('mouseup', e => { if (e.button === 2) this.block = false; });
     const end = e => { if (e.pointerId === id) id = null; };
     addEventListener('pointerup', end); addEventListener('pointercancel', end);
     document.addEventListener('pointerlockchange', () => {
