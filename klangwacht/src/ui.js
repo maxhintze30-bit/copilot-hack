@@ -30,8 +30,8 @@ export class UI {
   bind(b, action) { b.addEventListener('pointerdown', e => { e.preventDefault(); this.input.pressed.add(action); }); }
   touchControls() {
     document.body.classList.add('touch'); const p = $('pads'); p.hidden = false;
-    p.innerHTML = '<div id="stick"><i></i></div><button id="bA">Angriff</button><button id="bB">Block</button><button id="bJ">Sprung</button><button id="bM">Menü</button>';
-    this.bind($('bA'), 'attack'); this.bind($('bJ'), 'jump'); this.bind($('bM'), 'bag'); this.bind($('prompt'), 'use');
+    p.innerHTML = '<div id="stick"><i></i></div><button id="bA">Hieb</button><button id="bH">Schwer</button><button id="bB">Block</button><button id="bJ">Rolle</button><button id="bL">Ziel</button><button id="bM">Menü</button>';
+    this.bind($('bA'), 'attack'); this.bind($('bJ'), 'dodge'); this.bind($('bH'), 'heavy'); this.bind($('bL'), 'lock'); this.bind($('bM'), 'bag'); this.bind($('prompt'), 'use');
     const bl = $('bB'); bl.addEventListener('pointerdown', () => { this.input.block = true; }); for (const e of ['pointerup', 'pointercancel', 'pointerleave']) bl.addEventListener(e, () => { this.input.block = false; });
     const s = $('stick'), k = s.firstChild; let id = null;
     const mv = e => { if (e.pointerId !== id) return; const r = s.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } this.input.stick = { x, y: -y }; k.style.transform = `translate(${x * 34}px,${y * 34}px)`; };
@@ -113,8 +113,8 @@ export class UI {
       for (const [k, o] of Object.entries(SITES)) { const b = put(o, 'pin', s.seen.includes(k) ? o.name : '?'); b.disabled = !s.seen.includes(k) || !a.canTravel; b.addEventListener('click', () => a.travel(k)); }
       box.append(wrap, el('p', '', a.canTravel ? 'Tippe auf einen entdeckten Ort, um dorthin zu reisen.' : 'Schnellreise geht nicht in der Krypta oder wenn Gegner in der Nähe sind.'));
     } else {
-      const keys = this.touch ? [['Links', 'Laufen, ganz außen sprinten'], ['Wischen', 'Umsehen'], ['Block', 'Gedrückt halten']] : [['WASD', 'Laufen'], ['Umschalt', 'Sprinten'], ['Linke Maustaste', 'Angriff oder Schuss'], ['Rechte Maustaste', 'Block'], ['Q / R / F', 'Stoßton, Heilklang, Trank'], ['X', 'Nahkampf und Bogen wechseln'], ['C', 'Ausweichen'], ['V', 'Ego- oder Schulteransicht'], ['I / M', 'Ausrüstung, Karte'], ['N', 'Ton an/aus']];
-      const dl = el('dl'); keys.forEach(([k, v]) => dl.append(el('dt', '', k), el('dd', '', v))); box.append(dl); this.buttons(box, [[a.first ? 'Ansicht: Ego' : 'Ansicht: Schulter', a.view], [a.low ? 'Grafik: einfach' : 'Grafik: hoch', a.quality], ['Ton an/aus', a.mute]]);
+      const keys = this.touch ? [['Links', 'Laufen, ganz außen sprinten'], ['Wischen', 'Umsehen'], ['Block', 'Gedrückt halten'], ['Rolle', 'Ausweichen, im Stand Rücksprung'], ['Ziel', 'Gegner erfassen']] : [['WASD', 'Laufen'], ['Umschalt', 'Sprinten'], ['Linke Maustaste', 'Hiebfolge oder Schuss'], ['K / Strg + Klick', 'Schwerer Hieb'], ['Leertaste', 'Rolle, im Stand Rücksprung'], ['L / Mausrad', 'Ziel erfassen'], ['Rechte Maustaste', 'Block'], ['Q / R / F', 'Stoßton, Heilklang, Trank'], ['X', 'Nahkampf und Bogen wechseln'], ['C', 'Springen'], ['I / M', 'Ausrüstung, Karte'], ['N', 'Ton an/aus']];
+      const dl = el('dl'); keys.forEach(([k, v]) => dl.append(el('dt', '', k), el('dd', '', v))); box.append(dl); this.buttons(box, [[a.low ? 'Grafik: einfach' : 'Grafik: hoch', a.quality], ['Ton an/aus', a.mute]]);
     }
     this.buttons(p, [['Weiterspielen', a.resume]]);
   }

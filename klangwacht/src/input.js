@@ -1,7 +1,7 @@
 // Tastatur, Maus und Touch landen in einem gemeinsamen Zustand.
 const KEYS = {
-  KeyJ: 'attack', KeyQ: 'wave', KeyR: 'heal', KeyF: 'potion', KeyC: 'dodge', Space: 'jump', KeyE: 'use',
-  Escape: 'menu', KeyN: 'mute', KeyV: 'view', KeyI: 'bag', Tab: 'bag', KeyM: 'map', KeyX: 'swap', Digit1: 't0', Digit2: 't1', Digit3: 't2', Digit4: 't3',
+  KeyJ: 'attack', KeyQ: 'wave', KeyR: 'heal', KeyF: 'potion', KeyC: 'jump', Space: 'dodge', KeyE: 'use',
+  Escape: 'menu', KeyN: 'mute', KeyL: 'lock', KeyK: 'heavy', KeyI: 'bag', Tab: 'bag', KeyM: 'map', KeyX: 'swap', Digit1: 't0', Digit2: 't1', Digit3: 't2', Digit4: 't3',
 };
 export class Input {
   constructor(canvas) {
@@ -22,7 +22,8 @@ export class Input {
     let id = null, lx = 0, ly = 0;
     canvas.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse' && this.playing) {
-        if (e.button === 0) this.pressed.add('attack');
+        if (e.button === 0) this.pressed.add(this.down.has('ShiftLeft') || this.down.has('ControlLeft') ? 'heavy' : 'attack');
+        if (e.button === 1) { this.pressed.add('lock'); e.preventDefault(); }
         if (e.button === 2) this.block = true;
         this.lock();
       }
