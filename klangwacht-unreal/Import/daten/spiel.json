@@ -1,0 +1,364 @@
+{
+ "orte": {
+  "dorf": {
+   "x": 0,
+   "z": 0,
+   "r": 30,
+   "name": "Hellgrund"
+  },
+  "hain": {
+   "x": -115,
+   "z": -55,
+   "r": 52,
+   "name": "Flüsterhain",
+   "color": 7332024
+  },
+  "salz": {
+   "x": 118,
+   "z": -35,
+   "r": 56,
+   "name": "Salzspiegel",
+   "color": 8177919
+  },
+  "grat": {
+   "x": 20,
+   "z": -150,
+   "r": 54,
+   "name": "Windgrat",
+   "color": 16761963
+  },
+  "turm": {
+   "x": 0,
+   "z": 135,
+   "r": 40,
+   "name": "Glockenturm",
+   "color": 16748410
+  }
+ },
+ "glocke": {
+  "x": 0,
+  "z": 156
+ },
+ "krypta": {
+  "eingang": {
+   "x": -112,
+   "z": -26
+  },
+  "start": [],
+  "waechter": [
+   [
+    1024,
+    1008
+   ],
+   [
+    1044,
+    1008
+   ],
+   [
+    1028,
+    1020
+   ],
+   [
+    1008,
+    1032
+   ],
+   [
+    1024,
+    1040
+   ]
+  ],
+  "raunende": [
+   [
+    1032,
+    1032
+   ]
+  ]
+ },
+ "gegner": {
+  "wolf": {
+   "name": "Hochlandwolf",
+   "hp": 38,
+   "speed": 6.4,
+   "dmg": 9,
+   "range": 2.5,
+   "cool": 1.5,
+   "moves": [
+    "biss"
+   ],
+   "poise": 6,
+   "xp": 16,
+   "h": 1
+  },
+  "raeuber": {
+   "name": "Wegelagerer",
+   "hp": 60,
+   "speed": 4,
+   "dmg": 13,
+   "range": 2.6,
+   "cool": 1.2,
+   "moves": [
+    "stich",
+    "hohlschwung",
+    "hieb1"
+   ],
+   "rate": {
+    "hieb1": 0.62
+   },
+   "combo": {
+    "hieb1": "hieb2"
+   },
+   "poise": 10,
+   "xp": 26,
+   "h": 1.8
+  },
+  "hohl": {
+   "name": "Hohler Wächter",
+   "hp": 95,
+   "speed": 2.7,
+   "dmg": 20,
+   "range": 2.7,
+   "cool": 1.5,
+   "moves": [
+    "hohlhieb",
+    "hohlschwung"
+   ],
+   "poise": 32,
+   "xp": 40,
+   "h": 1.95
+  },
+  "raunen": {
+   "name": "Raunende",
+   "hp": 52,
+   "speed": 2.6,
+   "dmg": 13,
+   "range": 15,
+   "cool": 1.8,
+   "moves": [
+    "raunenwurf"
+   ],
+   "poise": 8,
+   "xp": 32,
+   "h": 2.1,
+   "ranged": true
+  },
+  "orvane": {
+   "name": "Orvane, die erste Glöcknerin",
+   "hp": 520,
+   "speed": 4.2,
+   "dmg": 24,
+   "range": 4,
+   "cool": 0.9,
+   "moves": [
+    "orvbogen",
+    "hieb1",
+    "orvschlag"
+   ],
+   "rate": {
+    "hieb1": 0.75,
+    "hieb2": 0.8,
+    "hieb3": 0.8
+   },
+   "combo": {
+    "hieb1": "hieb2",
+    "hieb2": "hieb3"
+   },
+   "poise": 90,
+   "xp": 250,
+   "h": 2.3,
+   "boss": true
+  }
+ },
+ "dinge": {
+  "gabelstab": {
+   "name": "Stimmgabelstab",
+   "kind": "weapon",
+   "dmg": 12,
+   "reach": 2.9,
+   "time": 0.5,
+   "value": 15
+  },
+  "kurzschwert": {
+   "name": "Kurzschwert",
+   "kind": "weapon",
+   "dmg": 16,
+   "reach": 2.6,
+   "time": 0.42,
+   "value": 60
+  },
+  "langschwert": {
+   "name": "Hellgrunder Langschwert",
+   "kind": "weapon",
+   "dmg": 23,
+   "reach": 3.1,
+   "time": 0.55,
+   "value": 180
+  },
+  "streitaxt": {
+   "name": "Holzfälleraxt",
+   "kind": "weapon",
+   "dmg": 32,
+   "reach": 2.9,
+   "time": 0.85,
+   "value": 210
+  },
+  "nachhall": {
+   "name": "Nachhall, Klinge der Krypta",
+   "kind": "weapon",
+   "dmg": 38,
+   "reach": 3.2,
+   "time": 0.52,
+   "value": 600
+  },
+  "jagdbogen": {
+   "name": "Jagdbogen",
+   "kind": "bow",
+   "dmg": 22,
+   "time": 0.9,
+   "value": 90
+  },
+  "eibenbogen": {
+   "name": "Eibenbogen",
+   "kind": "bow",
+   "dmg": 36,
+   "time": 1,
+   "value": 260
+  },
+  "wolljacke": {
+   "name": "Wolljacke",
+   "kind": "armor",
+   "def": 6,
+   "value": 10,
+   "color": 6113850
+  },
+  "leder": {
+   "name": "Lederharnisch",
+   "kind": "armor",
+   "def": 20,
+   "value": 90,
+   "color": 4862498
+  },
+  "kette": {
+   "name": "Kettenhemd",
+   "kind": "armor",
+   "def": 38,
+   "value": 240,
+   "color": 8093830
+  },
+  "platte": {
+   "name": "Wächterplatte",
+   "kind": "armor",
+   "def": 60,
+   "value": 520,
+   "color": 5857643
+  },
+  "trank": {
+   "name": "Heiltrank",
+   "kind": "use",
+   "heal": 55,
+   "value": 25
+  },
+  "brot": {
+   "name": "Brot und Käse",
+   "kind": "use",
+   "heal": 20,
+   "value": 6
+  },
+  "pfeil": {
+   "name": "Pfeile",
+   "kind": "ammo",
+   "value": 1
+  },
+  "fell": {
+   "name": "Wolfsfell",
+   "kind": "misc",
+   "value": 14
+  },
+  "silber": {
+   "name": "Silberkelch",
+   "kind": "misc",
+   "value": 45
+  },
+  "glocke": {
+   "name": "Grabglöckchen",
+   "kind": "misc",
+   "value": 30
+  }
+ },
+ "laden": [
+  "trank",
+  "brot",
+  "pfeil",
+  "kurzschwert",
+  "langschwert",
+  "streitaxt",
+  "jagdbogen",
+  "eibenbogen",
+  "leder",
+  "kette"
+ ],
+ "geschichte": {
+  "intro": [
+   "Varnholm war das lauteste Land der Welt. Der Wind hatte hier Akkorde, und selbst der Schnee fiel hörbar.",
+   "Dann blieb eines Morgens die große Glocke stumm. Zuerst verstummten die Vögel. Dann das Wasser. Dann die Namen der Leute.",
+   "Du hast bei der Gießerin Tilda gelernt, Glocken zu stimmen. Deine Stimmgabel ist die letzte, die noch schwingt."
+  ],
+  "steine": {
+   "hain": "Der Flüsterhain atmet auf. In den Blättern hängt eine Frauenstimme: „Ich habe es euch genommen, weil es euch nahm.“",
+   "salz": "Der Salzspiegel klirrt wieder. Im Wasser steht ein Satz: „Zähl nach, wen ihr vergessen habt.“",
+   "grat": "Der Windgrat singt. Ganz oben ist ein Name eingeritzt: Orvane, erste Glöcknerin."
+  },
+  "wahl": {
+   "who": "Die große Glocke",
+   "text": "Orvanes Umhang liegt leer am Boden. In die Glocke sind Tausende Namen geritzt. Jeder Schlag hat Varnholm einen Tag Klang geschenkt und dafür einem Menschen eine Erinnerung genommen. Orvane wollte das beenden."
+  },
+  "enden": {
+   "ring": [
+    "Der Schlag",
+    "Du schlägst die Glocke. Der Ton rollt über das Hochland, und alles antwortet: Bäche, Vögel, Lachen.",
+    "Im Dorf fällt Tilda dir um den Hals. Dann hält sie kurz inne und fragt freundlich, wie du heißt."
+   ],
+   "melt": [
+    "Die Schmelze",
+    "Du setzt die Stimmgabel an den Riss. Die Glocke zerspringt, und die Namen steigen auf wie Funken.",
+    "Es bleibt still. Bis Jonne im Dorf anfängt zu summen, schief und selbst erfunden. Bald summen alle."
+   ]
+  }
+ },
+ "bewohner": [
+  {
+   "id": "tilda",
+   "name": "Tilda Marn, Gießerin",
+   "x": 4,
+   "z": 4,
+   "groesse": 1
+  },
+  {
+   "id": "ilka",
+   "name": "Ilka Rohr, Kräuterkundige",
+   "x": -12,
+   "z": 2,
+   "groesse": 1
+  },
+  {
+   "id": "jonne",
+   "name": "Jonne, neun Jahre alt",
+   "x": 10,
+   "z": -8,
+   "groesse": 0.72
+  },
+  {
+   "id": "hauke",
+   "name": "Hauke Eisen, Schmied",
+   "x": 12,
+   "z": 8,
+   "groesse": 1
+  },
+  {
+   "id": "bruno",
+   "name": "Bruno Quell, Fischer",
+   "x": -5,
+   "z": -14,
+   "groesse": 1
+  }
+ ]
+}
