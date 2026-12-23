@@ -3,7 +3,7 @@ import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferG
 import { tex } from './models.js';
 import { heightAt, noise, hash, ss, mix, dist, pathDist, rng, indoor, SITES, CRYPT, hushMaterial } from './world.js';
 
-const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = './a/tex/' + src + '.webp'; });
+const load = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = './a/tex/' + src + '.webp'; });
 const LAYERS = ['gras', 'erde', 'moosfels', 'schnee', 'risse'];
 let arrC, arrN; const stoffe = {};
 // Fotoscans in Texturfelder packen und Mauerwerk sowie Schindeln daraus zusammensetzen
@@ -144,7 +144,7 @@ export function scatter(scene, colliders, low) {
     if (dist(SITES.hain, x, z) < 55) k = r() < .75 ? 'eiche' : 'fichte'; else if (h > 15) k = 'schneefichte'; if (salz || r() < .12) k = 'fels';
     if (k !== 'fels' && noise(x * .025 + 70, z * .025) < .42 && dist(SITES.hain, x, z) > 55) continue; if (r() > { fichte: .5, birke: .4, eiche: .75, schneefichte: .35, fels: salz ? .12 : .9 }[k]) continue;
     const s = .75 + r() * .6, gap = { eiche: 6, fels: 2 }[k] ?? 3.4; if (Object.values(lists).some(l => l.some(o => Math.hypot(o.x - x, o.z - z) < gap))) continue;
-    lists[k].push({ x, z, y: h - .15, s, a: r() * 6.28 }); colliders.push({ x, z, r: { fels: 1.1, eiche: .75 }[k] ? { fels: 1.1, eiche: .75 }[k] * s : .35 * s });
+    lists[k].push({ x, z, y: h - .15, s, a: r() * 6.28 }); colliders.push({ x, z, r: { fels: 1.1, eiche: .75 }[k] ? { fels: 1.1, eiche: .75 }[k] * s : .35 * s, tall: k === 'eiche' });
   }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), chunks = [];
   // Je Feld von 90 m ein Block, damit ausserhalb des Bildes nichts gezeichnet wird
@@ -159,7 +159,7 @@ export function scatter(scene, colliders, low) {
     for (let v = 0; v < 2; v++) { const [wood, lf] = tree(k, rng(v * 31 + k.length), low), l = list.filter((_, i) => i % 2 === v); place(wood, BM[k], l); place(lf, LM[k], l); }
   }
   // Farne und Jungwuchs im Hain und am Waldrand
-  const fern = new Leaves(V(0, -.6, 0)); fern.R = .5; for (let i = 0; i < 9; i++) { const a = i * .7 + r() * .3, d = V(Math.cos(a) * .6, .8, Math.sin(a) * .6).normalize(), c = Math.floor(r() * 3); fern.add(V(), d, V(-Math.sin(a), 0, Math.cos(a)), .24, .85 + r() * .3, new THREE.Color(.8, .85, .55).multiplyScalar(.8 + r() * .4), .5, [c / 3, (c + 1) / 3]); }
+  const fern = new Leaves(V(0, -.6, 0)); fern.R = .5; for (let i = 0; i < 9; i++) { const a = i * .7 + r() * .3, d = V(Math.cos(a) * .6, .8, Math.sin(a) * .6).normalize(), c = Math.floor(r() * 3); fern.add(V(), d, V(-Math.sin(a), 0, Math.cos(a)), .24, .85 + r() * .3, new THREE.Color(1.5, 1.6, .9).multiplyScalar(.8 + r() * .4), .5, [c / 3, (c + 1) / 3]); }
   const fl = []; for (let i = 0; i < (low ? 1200 : 4200); i++) { const a = r() * 6.283, inH = r() < .5, d = Math.sqrt(r()) * (inH ? 52 : 190), x = (inH ? SITES.hain.x : 0) + Math.cos(a) * d, z = (inH ? SITES.hain.z : 0) + Math.sin(a) * d, h = heightAt(x, z); if (h > 15 || h < 1 || pathDist(x, z) < 2.5 || dist(SITES.dorf, x, z) < 27 || dist(SITES.salz, x, z) < 66 || dist(SITES.turm, x, z) < 30 || dist(CRYPT, x, z) < 6 || dist(SITES.hain, x, z) < 4 || (!inH && noise(x * .025 + 70, z * .025) < .5)) continue; fl.push({ x, z, y: h - .04, s: .6 + r() * .7, a: r() * 6.28 }); }
   place(fern.geo(), hushMaterial(new THREE.MeshStandardMaterial({ map: tex('farn', { wrap: false }), vertexColors: true, alphaTest: .4, side: THREE.DoubleSide, roughness: .85 }), .05), fl, false);
   const peb = []; for (let i = 0; i < (low ? 500 : 1500); i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 195, x = Math.cos(a) * d, z = Math.sin(a) * d; if (dist(SITES.dorf, x, z) < 10) continue; peb.push({ x, z, y: heightAt(x, z), s: .06 + Math.pow(r(), 3) * .35, a: r() * 6.28 }); } place(rockGeo(5, 3), felsMat({}, 1), peb, false, .5);

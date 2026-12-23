@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Klangwacht</title>
+<meta name="claude:search" content="Klangwacht ist ein düsteres 3D-Open-World-Rollenspiel in der dritten Person mit gewichtigem Ausdauerkampf, Rolle, Zielerfassung, Bogen, Krypta, Händlern und Melodie-Rätseln. Man läuft durch ein nebliges Hochland mit Dorf, Eichenwald, Salzsee und Schneegipfel. Dark-Fantasy-Action-RPG im Browser, spielbar mit Maus, Tastatur oder Touch.">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
 <canvas id="view"></canvas>
 <div id="ui"></div>
 <div id="laden">Klangwacht wird gestimmt …</div>
+<script>addEventListener("unhandledrejection", () => { const l = document.getElementById("laden"); if (l) l.textContent = "Laden fehlgeschlagen. Bitte die Seite neu laden."; });</script>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

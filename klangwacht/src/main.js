@@ -31,8 +31,9 @@ const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, 
 const luft = new Luft(camera), farbe = new ShaderPass(FARBE); composer.addPass(new RenderPass(scene, camera)); composer.addPass(luft);
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.6, 1.0));
 composer.addPass(new OutputPass()); composer.addPass(farbe);
+let scale = 1; // passt sich der Bildrate an
 function resize() {
-  const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, low ? 1.25 : 2);
+  const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, low ? 1.4 : 1.75) * scale;
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
   composer.setPixelRatio(pr); composer.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -470,9 +471,9 @@ function updateCamera(dt) {
     camera.fov = innerWidth < innerHeight ? 60 : 38; camera.updateProjectionMatrix(); camera.position.set(hx + Math.sin(a) * D, hy + 1.35, hz + Math.cos(a) * D); camera.position.y = Math.max(camera.position.y, heightAt(camera.position.x, camera.position.z) + 0.5); const side = innerWidth < innerHeight ? 0 : 0.75; camera.lookAt(hx - Math.cos(a) * side, hy + 1.25, hz + Math.sin(a) * side); return;
   }
   const touchy = input.touch ? 1 : 0; hero.g.visible = true;
-  if (mode === 'play') { cam.yaw -= input.look.x * 0.0023; cam.pitch = Math.min(1.2, Math.max(-0.55, cam.pitch + input.look.y * 0.0021)); }
+  if (mode === 'play') { cam.yaw -= input.look.x * 0.0023; cam.pitch = Math.min(1.2, Math.max(-0.35, cam.pitch + input.look.y * 0.0021)); }
   if (talker) { // Gespraech: ueber die Schulter auf das Gesicht
-    const n = talker.m.g.position, dx = p.pos.x - n.x, dz = p.pos.z - n.z, d = Math.hypot(dx, dz) || 1, h = 1.55 * (talker.scale ?? 1); wantC.set(n.x + dx / d * 1.75 + dz / d * 0.55, n.y + h + 0.06, n.z + dz / d * 1.75 - dx / d * 0.55); aimC.set(n.x, n.y + h - (innerWidth < innerHeight ? 0.3 : 0.27), n.z); camera.position.lerp(wantC, Math.min(1, dt * 5)); look.lerp(aimC, Math.min(1, dt * 6)); camera.lookAt(look); hero.g.visible = camera.position.distanceTo(hero.g.position) > 1.9; camera.fov += (38 - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); camera.userData.jump = true; return;
+    const n = talker.m.g.position, dx = p.pos.x - n.x, dz = p.pos.z - n.z, d = Math.hypot(dx, dz) || 1, h = 1.55 * (talker.scale ?? 1); wantC.set(n.x + dx / d * 1.75 + dz / d * 0.55, n.y + h + 0.06, n.z + dz / d * 1.75 - dx / d * 0.55); aimC.set(n.x, n.y + h - (innerWidth < innerHeight ? 0.2 : 0.27), n.z); camera.position.lerp(wantC, Math.min(1, dt * 5)); look.lerp(aimC, Math.min(1, dt * 6)); camera.lookAt(look); hero.g.visible = camera.position.distanceTo(hero.g.position) > 1.9; camera.fov += (38 - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); camera.userData.jump = true; return;
   }
   if (p.lock && mode === 'play') { // Ziel erfasst: Kamera haelt beide im Bild
     const q = p.lock.g.position, a = Math.atan2(q.x - p.pos.x, q.z - p.pos.z) + Math.PI, d = q.distanceTo(p.pos); cam.yaw += Math.atan2(Math.sin(a - cam.yaw), Math.cos(a - cam.yaw)) * Math.min(1, dt * 5); cam.pitch += ((d < 5 ? 0.24 : 0.16) - cam.pitch) * Math.min(1, dt * 3);
@@ -480,7 +481,7 @@ function updateCamera(dt) {
   const c = Math.cos(cam.pitch), dx = -Math.sin(cam.yaw) * c, dy = -Math.sin(cam.pitch), dz = -Math.cos(cam.yaw) * c, inn = indoor(p.pos.x), aiming = S.isBow(s) && (hero.name === 'schuss' || input.block), speed = Math.hypot(p.vx, p.vz);
   shake = Math.max(0, shake - dt * 0.45); const jx = Math.sin(elapsed * 70) * shake * 0.35, jy = Math.cos(elapsed * 83) * shake * 0.35;
   const off = aiming ? 0.55 : p.lock ? 0.25 : 0.32, k = camera.userData.jump ? 1 : Math.min(1, dt * 11); aimC.set(p.pos.x + Math.cos(cam.yaw) * off, sy + (aiming ? 1.62 : 1.45), p.pos.z - Math.sin(cam.yaw) * off); look.x += (aimC.x - look.x) * k; look.z += (aimC.z - look.z) * k; look.y += (aimC.y - look.y) * (camera.userData.jump ? 1 : Math.min(1, dt * 8)); camera.userData.jump = false;
-  const full = (aiming ? 2.0 : inn ? 3.0 : 3.9) + (boss ? 1.1 : 0) + speed * 0.06; let D = 0.5;
+  const full = (aiming ? 2.0 : inn ? 3.0 : 3.9) + (boss && !inn ? 1.1 : 0) + speed * 0.06; let D = 0.5;
   while (D < full && !(inn && isWall(look.x - dx * (D + 0.35), look.z - dz * (D + 0.35))) && !tall.some(o => Math.hypot(look.x - dx * (D + 0.3) - o.x, look.z - dz * (D + 0.3) - o.z) < o.r + 0.2)) D += 0.08;
   cam.dist += (Math.min(D, full) - cam.dist) * (D < cam.dist ? Math.min(1, dt * 20) : Math.min(1, dt * 4));
   camera.position.set(look.x - dx * cam.dist, look.y - dy * cam.dist, look.z - dz * cam.dist); camera.position.y = Math.max(camera.position.y, heightAt(camera.position.x, camera.position.z) + 0.3); if (inn) camera.position.y = Math.min(camera.position.y, 3.9);
@@ -511,7 +512,7 @@ function step(dt) {
     if (hit && !s.seen.includes(hit[0])) { s.seen.push(hit[0]); ui.toast('Neuer Ort entdeckt'); gainXp(10); }
     if (name !== place) { place = name; if (name !== 'Hochland') ui.place(name); }
     if ((targetT -= dt) <= 0) target = null;
-    if (mode === 'play') ui.hud(s, p, { target: boss ?? target, prompt: n?.label, yaw: -cam.yaw, goals: goals(), finds: finds.filter(f => f.m.visible), foes: enemies.filter(e => e.state !== 'idle' && e.g.position.distanceTo(p.pos) < 45).map(e => e.g.position) });
+    if (mode === 'play') ui.hud(s, p, { target: (indoor(p.pos.x) ? null : boss) ?? target, prompt: n?.label, yaw: -cam.yaw, goals: goals(), finds: finds.filter(f => f.m.visible), foes: enemies.filter(e => e.state !== 'idle' && e.g.position.distanceTo(p.pos) < 45).map(e => e.g.position) });
   } else if (mode === 'puzzle') {
     for (let i = 0; i < PADS.length; i++) if (input.hit('t' + i)) puzzle?.pad(i);
     if (input.hit('menu')) puzzle?.leave();
@@ -527,14 +528,16 @@ function step(dt) {
   sound.update(dt, mode === 'title' ? 0 : world.hushAt(p.pos.x, p.pos.z));
   updateCamera(dt); input.endFrame();
 }
-const draw = () => { if (low) { renderer.render(scene, camera); return; } const u = luft.u; u.sun.value.copy(world.sunDir); u.sc.value.copy(world.sunColor).multiplyScalar(indoor(p.pos.x) ? 0 : 0.12); u.fog.value.copy(world.fogC); u.den.value = world.fogD; u.hf.value = indoor(p.pos.x) ? 0 : 1; farbe.uniforms.t.value = elapsed % 10; composer.render(); };
+const draw = () => { if (low) { renderer.render(scene, camera); return; } const u = luft.u; u.sun.value.copy(world.sunDir); u.sc.value.copy(world.sunColor).multiplyScalar(indoor(p.pos.x) ? 0 : 0.07); u.fog.value.copy(world.fogC); u.den.value = world.fogD; u.hf.value = indoor(p.pos.x) ? 0 : 0.25; farbe.uniforms.t.value = elapsed % 10; composer.render(); };
 
 dress(); warp(0, 14);
 populate();
 const saved = S.load();
 ui.title(!!saved, () => begin(S.newGame(), true), () => begin(saved, false));
+let slow = 0, seen = 0;
+function tune(dt) { if (document.hidden || mode !== 'play') return; seen++; slow += dt; if (seen < 90) return; const f = slow / seen; seen = slow = 0; if (f > 0.026 && scale > 0.55) { scale = Math.max(0.55, scale - 0.15); resize(); } else if (f < 0.0175 && scale < 1) { scale = Math.min(1, scale + 0.05); resize(); } }
 let last = performance.now(), manual = false;
-renderer.setAnimationLoop(now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (manual) return; step(dt); draw(); });
+renderer.setAnimationLoop(now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (manual) return; step(dt); draw(); tune(dt); });
 addEventListener('pagehide', () => { if (mode === 'play') store(); });
 
 // Nur im Entwicklungsmodus: Zugriff fuer den automatischen Durchlauf.

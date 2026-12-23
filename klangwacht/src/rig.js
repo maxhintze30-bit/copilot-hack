@@ -8,7 +8,7 @@ export const POSE = size;
 
 // Ruhestand: Schwert gesenkt, linker Fuss leicht vor. Haende relativ zur Schultermitte, Fuesse zur Mitte.
 export const STAND = {
-  h: [0, -0.035, 0], H: [0.02, -0.12, 0], s: [0.04, 0.04, 0], c: [0.05, 0.03, 0], n: [-0.06, 0.06, 0],
+  h: [0, -0.035, 0], H: [0.02, -0.12, 0], s: [0.04, 0.04, 0], c: [0.05, 0.03, 0], n: [-0.15, 0.06, 0],
   R: [-0.31, -0.46, 0.1], r: [-0.12, -0.42, 0.9], L: [0.31, -0.5, 0.06], l: [0.1, 0.35, 0.93], eR: [-0.5, -0.3, -1], eL: [0.5, -0.3, -1],
   fl: [0.13, 0, 0.13], fr: [-0.14, 0, -0.12], al: [0, 0.16, 0], ar: [0, -0.42, 0], two: 0, gR: 1, gL: 0.35, flip: 0,
 };

@@ -144,7 +144,7 @@ function props(scene, colliders, lamps) {
   for (const s of [-1, 1]) { add(boxGeo(0.16, 2.6, 0.16), M.beam, s * 1.15, y + 1.3, 0); add(boxGeo(3, 0.1, 1.2), M.roof, 0, y + 2.75, s * 0.5, s * 0.6); }
   colliders.push({ x: 0, z: 0, r: 1.5 });
   add(boxGeo(1.1, 0.5, 0.45), M.iron, 13.5, y + 0.95, 9.3); add(new THREE.CylinderGeometry(0.4, 0.45, 0.75, 10), M.beam, 13.5, y + 0.35, 9.3); colliders.push({ x: 13.5, z: 9.3, r: 0.6 });
-  for (const [x, z] of [[-6, 6], [6, -5], [-8, -7], [8, 13]]) { add(boxGeo(0.14, 2.5, 0.14), M.beam, x, y + 1.25, z); add(boxGeo(0.3, 0.4, 0.3), M.window, x, y + 2.6, z); add(new THREE.ConeGeometry(0.3, 0.25, 4), M.iron, x, y + 2.92, z, 0, 0.78); lamps.push(new THREE.Vector3(x, y + 2.7, z)); }
+  for (const [x, z] of [[-6, 6], [6, -5], [-8, -7], [8, 13]]) { add(boxGeo(0.14, 2.5, 0.14), M.beam, x, y + 1.25, z); add(boxGeo(0.3, 0.4, 0.3), M.window, x, y + 2.6, z); add(new THREE.ConeGeometry(0.3, 0.25, 4), M.iron, x, y + 2.92, z, 0, 0.78); lamps.push(new THREE.Vector3(x, y + 2.7, z)); colliders.push({ x, z, r: 0.14, tall: true }); }
   for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283, x = Math.cos(a) * 28, z = Math.sin(a) * 28; if (pathDist(x, z) < 3) continue; const h = heightAt(x, z); add(boxGeo(0.14, 1.2, 0.14), M.beam, x, h + 0.55, z); for (const k of [0.5, 0.95]) add(boxGeo(2.8, 0.1, 0.07), M.beam, x, h + k, z, 0, Math.PI / 2 - a); }
   for (const [x, z] of [[-13.5, 6], [14.8, 11], [15.6, 10.2], [-5, -17]]) { add(new THREE.CylinderGeometry(0.42, 0.36, 1, 14), M.plank, x, y + 0.5, z); for (const k of [0.25, 0.75]) add(new THREE.TorusGeometry(0.42, 0.025, 5, 18), M.iron, x, y + k, z, Math.PI / 2); colliders.push({ x, z, r: 0.45 }); }
 }
@@ -268,7 +268,7 @@ export function createWorld(scene, low) {
       dome.u.top.value.lerpColors(a.a, b.a, t); dome.u.low.value.lerpColors(a.b, b.b, t); dome.mesh.visible = !inside;
       sun.color.lerpColors(a.c, b.c, t); sun.intensity = inside ? 0 : mix(a.i, b.i, t);
       if (inside) { fogC.copy(dark); fogD = 0.026; hemi.color.set(0x9fb0c8); hemi.intensity = 1.7; }
-      else { fogC.copy(dome.u.low.value); fogD = 0.0019; hemi.color.copy(dome.u.top.value).lerp(white, 0.35); hemi.intensity = 0.25 + sun.intensity * 0.12; }
+      else { fogC.copy(dome.u.low.value); fogD = 0.0012; hemi.color.copy(dome.u.top.value).lerp(white, 0.35); hemi.intensity = 0.25 + sun.intensity * 0.12; }
       if (scene.fog) { scene.fog.color.copy(fogC); scene.fog.density = fogD * 1.15; }
       const ek = inside || time < 0.2 || time > 0.82 ? 'nacht' : time < 0.29 || time > 0.71 ? 'abend' : 'tag'; if (env[ek] && scene.environment !== env[ek]) scene.environment = env[ek]; scene.environmentIntensity = inside ? 0.6 : { tag: 0.62, abend: 0.5, nacht: 0.9 }[ek];
       const ang = (time - 0.25) * 6.283; dir.set(Math.cos(ang), Math.sin(ang), 0.45).normalize();

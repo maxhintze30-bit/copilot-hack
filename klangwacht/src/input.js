@@ -30,7 +30,7 @@ export class Input {
       if (id === null) { id = e.pointerId; lx = e.clientX; ly = e.clientY; }
     });
     addEventListener('pointermove', e => {
-      if (document.pointerLockElement === canvas) { this.look.x += e.movementX; this.look.y += e.movementY; return; }
+      if (document.pointerLockElement === canvas) { if (Math.abs(e.movementX) + Math.abs(e.movementY) < 260) { this.look.x += e.movementX; this.look.y += e.movementY; } return; } // Sprung beim Einfangen der Maus verwerfen
       // Ohne Pointer Lock (Touch, eingebettete Seiten) dreht Ziehen die Kamera.
       if (e.pointerId !== id) return;
       this.look.x += (e.clientX - lx) * 1.7; this.look.y += (e.clientY - ly) * 1.7;
