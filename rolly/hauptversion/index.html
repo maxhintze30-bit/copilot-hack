@@ -149,7 +149,11 @@ const wall=(f,a,b)=>{for(let q=a;q<=b+.01;q+=1.5){const[x,z]=at(q,f);blocks.push
 /* Geisterplatten (kind 'ghost') sind nur einen Teil der Zeit fest: gh = {per, ph}. Gespenster kreisen, Laser blinken. */
 let ghosts=[],lasers=[],grav=1;
 const spook=(gap,w,l,ph=0,o={})=>pad(w,l,{gap,kind:'ghost',gh:{per:3.4,ph},...o});
-const ghostOn=(b,t)=>((t/b.gh.per+b.gh.ph)%1+1)%1<.66;
+/* Restzeit in Sekunden, die eine Geisterplatte noch trägt (0 = weg). Wer landet, hat auf jeden Fall 3 s Zeit,
+   und solange man auf eine Platte zurollt oder zuspringt, verschwindet sie nicht. */
+const ghostLeft=(b,t)=>{const p=((t/b.gh.per+b.gh.ph)%1+1)%1;return max(0,(.75-p)*b.gh.per,S.holdB===b?S.holdT-t:0,S.airB===b?.1:0)};
+/* Takt als Welle: Jede Platte einer Kette erscheint etwa eine Sprungdauer nach der vorigen. So geht die nächste nie vor der eigenen weg. */
+function ghostWave(){let q=null;for(const b of boxes){if(b.gh){b.gh.per=4.8;if(q)b.gh.ph=q.gh.ph-hypot(b.x0-q.x0,b.z0-q.z0)/8.5/4.8;q=b}else q=null}}
 const geist=(s,f,q,sp=1.3,ph=0)=>{const[x,z]=at(s,f);ghosts.push({cx:x,cz:z,x,z,y:last.y0,r:q,sp,ph})};
 const laser=(f,per=2.6,ph=0,h=1)=>{const[x,z]=at(0,f);lasers.push({x,z,y:last.y0,w:last.cw/2,dir:last.dir,per,ph,h,on:false})};
 const laserPhase=(q,t)=>((t/q.per+q.ph)%1+1)%1; // unter .45 an, ab .85 Vorwarnung
@@ -330,7 +334,7 @@ const LEVELS=[
   start();pad(11,14,{gap:3,via:[[0,-5],[0,5]]});geist(0,0,3.4,1.2);coins(2,-5,5);pad(6,7,{gap:3,up:.7});coin(0,0);pad(11,16,{gap:3,via:[[4,-5],[4,5]]});geist(-1.5,-3,2.4,1.5);geist(-1.5,4,2.4,-1.5,2);gold(-4.5,0);
   pad(8,8,{gap:3});flag();turn(-1);spook(3.2,5.5,6);coin(0,0);pad(5,6,{gap:3.2,up:.8,mv:{a:'s',r:2.2,s:.9}});coin(0,0);spook(3.2,5.5,6,.4);pad(9,10,{gap:3.2,up:.6});flag();cat(2.8,3,2.2);cat(-2.8,3,1.7);
   turn(1);pad(4.5,18,{v:6});geist(0,-2,3.2,1.4);geist(0,5,3.2,-1.4,1);coins(3,-6,6);pad(8,8,{gap:3,up:.8});gold(3,3);turn(1);
-  pad(5,5.5,{gap:3.5,kind:'crumb'});coin(0,0);pad(5,5.5,{gap:3.5,kind:'crumb',up:.5});coin(0,0);spook(3.5,5.5,6,.1);pad(8,8,{gap:3.2});flag();turn(-1);
+  pad(5,5.5,{gap:3.5,kind:'crumb'});coin(0,0);pad(5,5.5,{gap:3.5,up:.5});coin(0,0);spook(3.5,5.5,6);pad(8,8,{gap:3.2});flag();turn(-1);
   pad(8,18,{rise:5,via:[[-3,-7],[-3,7]]});ball(1,6);ball(2.6,6,9);coins(3,-5,5,-3);gold(2.8,7.5);pad(11,14,{gap:3,via:[[-4,-5],[-4,5]]});geist(1,0,3,1.7);geist(1,0,3,1.7,PI);end(3)}},
 {name:'Kürbisschlacht',par:115,hint:'Heute wird Kürbissuppe gekocht!',build(){
   start();pad(9,16,{gap:3,via:[[3,-6],[3,6]]});ball(-2.6,6);ball(0,6,9);coins(3,-5,5,3);spook(3,6,6);coin(0,0);pad(8,8,{gap:3,up:.6});flag();cat(1.5,2.5,2);
@@ -345,7 +349,7 @@ const LEVELS=[
   pad(5,16,{gap:3,via:[[0,-6,4],[0,6,5]]});bar(0,2.2,1.8);coins(2,-5,5);pad(6,5,{gap:2,kind:'jelly'});gold(0,0,4);pad(9,9,{gap:2,up:3});cat(0,3,2.2);cat(3,3,1.8);pad(8,8,{gap:3});flag();turn(1);
   pad(10,20,{gap:3,fence:'lr',via:[[-3.2,-6],[-3.2,-3],[3.2,3],[3.2,7]]});spike(-4,-1,4);spike(4,-4,1);geist(0,0,1.6,2);gold(4,-6.5);coins(2,-7,8);spook(3.4,5,6,.3);spook(3.4,5,6,.1,{side:1.5});coin(0,0);
   pad(8,8,{gap:3.2,up:.6});flag();turn(-1);pad(8,20,{rise:6,via:[[3,-8],[3,8]]});ball(-1,7);ball(-2.6,7,10);coins(3,-6,6,3);pad(8,8);turn(1);pad(2.6,14,{v:5});geist(3.6,0,2.4,1.6);coins(3,-4,4);
-  pad(8,8,{gap:3});flag();for(let i=0;i<4;i++){pad(4.8,5.5,{gap:3.4,up:.4,side:i%2?1.5:-1.5,kind:i%2?'ghost':'crumb',gh:{per:3.4,ph:i*.2}});coin(0,0)}gold(0,0,1.6);
+  pad(8,8,{gap:3});flag();for(let i=0;i<4;i++){pad(4.8,5.5,{gap:3.4,up:.4,side:i%2?1.5:-1.5,...(i%2?{kind:'ghost',gh:{per:4.8,ph:0}}:{})});coin(0,0)}gold(0,0,1.6);
   pad(9,10,{gap:3.2});flag();gate('ballon',3);zone(84);
   mine(0,12,2,1.1);mine(-4,16,4.5,1.1);mine(3,20,4,1.1,2);mine(-1,27,5.5,1.1);mine(-3,30,2,1.1,1.5);mine(4,36,2,1.1);mine(0,39,3.5,1.2,2.4);mine(-4,46,4,1.1,-2);mine(3,50,5,1.1);mine(0,55,1.5,1.2);mine(4,62,3,1.1,2);mine(-2,64,4.5,1.2);mine(1,72,2.5,1.2,-1.5);mine(-4,74,3,1.1);
   for(const[a,f,h]of[[3,12,2],[0,18,3],[1,26,2.5],[-1,34,4],[-3,40,2],[1,47,3],[-1,54,5],[1,63,2.5],[3,72,5]])air(a,f,h);
@@ -411,7 +415,7 @@ const S={morph:0,mode:'menu',lvl:0,world:0,time:0,falls:0,cp:0,clock:0,windNow:0
 const events=[];
 const top=(b,x,z)=>{if(!b.rise)return b.y;const F=DIR[b.dir];return b.y+b.rise*clamp(((x-b.x)*F[0]+(z-b.z)*F[1])/b.len+.5,0,1)};
 const over=(b,x,z,e)=>abs(x-b.x)<b.w/2+e&&abs(z-b.z)<b.d/2+e;
-function spawn(){const f=flags[S.cp];S.lz=0;Object.assign(P,{x:f.x,y:f.y+.01,z:f.z,yaw:f.yaw,v:0,vy:0,mx:0,mz:0,kx:0,kz:0,on:null,lean:0,coy:0,buf:0,form:'',was:'',gate:null});S.morph=0;for(const b of blocks)b.gone=false;for(const q of spikes)q.gone=false;
+function spawn(){const f=flags[S.cp];S.lz=0;S.holdB=S.airB=S.last=null;Object.assign(P,{x:f.x,y:f.y+.01,z:f.z,yaw:f.yaw,v:0,vy:0,mx:0,mz:0,kx:0,kz:0,on:null,lean:0,coy:0,buf:0,form:'',was:'',gate:null});S.morph=0;for(const b of blocks)b.gone=false;for(const q of spikes)q.gone=false;
   for(const b of boxes){b.ct=0;b.off=false}
   if(B){B.rings=[];if(B.seen&&!['dying','dead'].includes(B.st))Object.assign(B,{st:'rest',t:-.6,x:B.b.x0,y:B.b.y0,z:B.b.z0-8,yaw:PI})}
   events.push('spawn')}
@@ -477,11 +481,11 @@ function fly(dt){
 function step(dt){
   if(S.mode==='pause')return;
   if(tour.next>0&&S.mode==='won'){tour.next-=dt;if(tour.next<=0)return stage(tour.stage+1)}
-  const t=S.clock+=dt;
+  const t=S.clock+=dt;if(P.on)S.last=P.on;
   for(const b of boxes){
     if(b.mv){const m=b.mv,k=b[m.a+'0']+sin(t*m.s)*m.r;b['d'+m.a]=k-b[m.a];b[m.a]=k}
     if(b.ct){b.ct+=P.form==='riese'&&!b.off?dt*.75:dt;b.off=b.ct>.95;if(b.ct>3.8){b.ct=0;b.off=false}}
-    if(b.gh){b.off=!ghostOn(b,t);if(b.off&&P.on===b){P.on=null;P.vy=0}}
+    if(b.gh){if(P.on===b&&S.holdB!==b){S.holdB=b;S.holdT=t+3}b.off=!ghostLeft(b,t);if(S.airB===b||!b.off&&S.last&&boxes[boxes.indexOf(S.last)+1]===b)S.airB=(P.on?P.on!==b&&P.v>3.5&&over(b,P.x,P.z,5.5):P.y>b.y-3)&&S.last!==b?b:null;if(b.off){if(S.holdB===b)S.holdB=null;if(P.on===b){P.on=null;P.vy=0}}}
     b.sq*=Math.exp(-5*dt)}
   for(const q of ghosts){const a=t*q.sp+q.ph;q.x=q.cx+cos(a)*q.r;q.z=q.cz+sin(a)*q.r}
   for(const q of lasers)q.on=laserPhase(q,t)<.45;
@@ -733,7 +737,7 @@ const coneCut=new T.CylinderGeometry(.25,1,1,9),hexG=K(new T.CylinderGeometry(1,
 function load(i){
   world.traverse(o=>{if(o.geometry&&!keep.has(o.geometry))o.geometry.dispose();if(o.userData.own)o.material.dispose()});scene.remove(world);world=new T.Group();scene.add(world);
   boxes=[];spikes=[];bars=[];flags=[];wedges=[];cats=[];balls=[];fires=[];boosts=[];path=[];wind=null;B=null;gates=[];mines=[];blocks=[];zones=[];ghosts=[];lasers=[];tour.next=0;$('hud').style.visibility=$('touch').style.visibility='';clearFx();last=null;C={x:0,y:0,z:8,d:0};
-  const L=levelAt(i),W=WORLDS[L.w];S.lvl=i;grav=L.grav||W.grav||1;starSky.visible=!!W.stars;S.world=L.w;S.windNow=0;S.clock=0;L.build();aim();low=min(...boxes.map(b=>min(b.y0,b.y0+b.rise)-(b.mv?.a==='y'?b.mv.r:0)));
+  const L=levelAt(i),W=WORLDS[L.w];S.lvl=i;grav=L.grav||W.grav||1;starSky.visible=!!W.stars;S.world=L.w;S.windNow=0;S.clock=0;L.build();ghostWave();aim();low=min(...boxes.map(b=>min(b.y0,b.y0+b.rise)-(b.mv?.a==='y'?b.mv.r:0)));
   // Farben der Welt
   ['a','b','c'].forEach((k,n)=>{su[k].value.copy(raw(W.sky[n]));cu[k].value.copy(raw(W.sea[n]))});cu.lava.value=W.lava;sea.position.y=low-16;
   sun.color.set(W.sun[0]);sun.intensity=W.sun[1];hemi.color.set(W.hemi[0]);hemi.groundColor.set(W.hemi[1]);hemi.intensity=W.hemi[2];scene.fog.color.set(W.fog);
@@ -1149,7 +1153,7 @@ addEventListener('resize',size);size();
 function draw(dt){
   const t=S.clock,run=min(abs(P.v),14),W=WORLDS[S.world];
   for(const b of boxes){const sh=b.ct&&!b.off?.06:0,f=b.off?max(0,b.ct-.95):0;b.g.position.set(b.x+sin(t*70)*sh,b.y-f*f*16,b.z+cos(t*63)*sh);b.g.visible=f<1.6;
-    if(b.gh){const p=((t/b.gh.per+b.gh.ph)%1+1)%1,on=p<.66,o=on?(p>.48?.45+.4*abs(cos((p-.48)*52)):.92):p>.9?.16+(p-.9)*2.5:.13;b.g.visible=true;b.g.position.set(b.x,b.y,b.z);b.m.opacity=o;b.e.opacity=on?1:.35}
+    if(b.gh){const l=ghostLeft(b,t),on=l>0,p=((t/b.gh.per+b.gh.ph)%1+1)%1,o=on?(l<1.2?.45+.4*abs(cos(l*15)):.92):p>.85?.16+(p-.85)*2:.13;b.g.visible=true;b.g.position.set(b.x,b.y,b.z);b.m.opacity=o;b.e.opacity=on?1:.35}
 
     if(b.kind==='jelly'){const q=sin(b.sq*9)*b.sq*.3;b.t.scale.set(1+q*.4,1-q,1+q*.4)}}
   for(const b of bars)b.g.rotation.y=b.a;
